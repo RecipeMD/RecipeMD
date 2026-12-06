@@ -1,15 +1,15 @@
 # Sub-Recipe
 
-**2 servings**
+**3 servings**
 
 ---
 
-- *0.5* Egg
-- *2.5 slices* Cheese
+- *0.75* Egg
+- *3.75 slices* Cheese
 
 ## [Sub-Sub-Recipe](./input_subsubrecipe.md)
 
-- *2.5 ml* Water
+- *3.75 ml* Water
 
 ---
 
