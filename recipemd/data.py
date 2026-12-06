@@ -16,10 +16,16 @@ from markdown_it.token import Token
 from typing_extensions import Literal
 
 __all__ = ['RecipeParser', 'RecipeSerializer', 'multiply_recipe', 'get_recipe_with_yield',
-           'Recipe', 'Ingredient', 'IngredientGroup', 'Amount', 'IngredientList', 'RecipeObj']
+           'Recipe', 'Ingredient', 'IngredientGroup', 'Amount', 'IngredientList', 'RecipeObj',
+           'MissingYieldError']
 
 
 T = TypeVar('T')
+
+
+class MissingYieldError(Exception):
+    """Raised when a recipe has no yield matching the requested unit."""
+
 
 @dataclass(frozen=True)
 class RecipeObj:
@@ -623,7 +629,7 @@ def get_recipe_with_yield(recipe: Recipe, required_yield: Amount) -> Recipe:
     Creates a new recipe, which has the yield given by `required_yield`. A recipe can only be scaled if a yield with a matching 
     unit is present.
 
-    :raises StopIteration: If no yield with a matching unit can be found.
+    :raises MissingYieldError: If no yield with a matching unit can be found.
     :raises RuntimeError: If required_yield or the matching yield in the recipe do not have a factor.
     """
     matching_recipe_yield = next((y for y in recipe.yields if y.unit == required_yield.unit), None)
@@ -632,7 +638,7 @@ def get_recipe_with_yield(recipe: Recipe, required_yield: Amount) -> Recipe:
         if required_yield.unit is None:
             matching_recipe_yield = Amount(Decimal(1))
         else:
-            raise StopIteration
+            raise MissingYieldError(f'No yield with unit "{required_yield.unit}"')
     recipe = multiply_recipe(recipe, required_yield.factor / matching_recipe_yield.factor)
     return recipe
 

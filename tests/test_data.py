@@ -8,7 +8,7 @@ import pytest
 import json
 import jsonschema
 
-from recipemd.data import (Amount, Ingredient, IngredientGroup, Recipe,
+from recipemd.data import (Amount, Ingredient, IngredientGroup, MissingYieldError, Recipe,
                            RecipeParser, RecipeSerializer,
                            get_recipe_with_yield, multiply_recipe)
 
@@ -179,5 +179,5 @@ def test_get_recipe_with_yield():
     assert result_unitless_from_unitless_yield.ingredients[0].amount == Amount(factor=Decimal('5'))
 
     # try with unit not in recipe yields
-    with pytest.raises(StopIteration):
+    with pytest.raises(MissingYieldError):
         get_recipe_with_yield(recipe, Amount(factor=Decimal('500'), unit='ml'))
