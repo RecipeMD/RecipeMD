@@ -35,13 +35,22 @@ def main(): # pragma: no cover
     except Exit:
         exit(1)
 
+class _IgnoreFrontmatterParser(RecipeParser):
+    """Skip a single leading metadata block without interpreting its contents."""
+
+    _frontmatter = re.compile(r'\A---[ \t]*\r?\n.*?^---[ \t]*(?:\r?\n|\Z)', re.MULTILINE | re.DOTALL)
+
+    def parse(self, src: str) -> Recipe:
+        return super().parse(self._frontmatter.sub('', src, count=1))
+
+
 def run():
 
     # parse args
     args = parser.parse_args(namespace=Args())
 
     # initialize
-    rp = RecipeParser()
+    rp = _IgnoreFrontmatterParser() if args.ignore_frontmatter else RecipeParser()
     rs = RecipeSerializer()
 
     # read and parse recipe
@@ -70,7 +79,8 @@ def run():
 def _yield_completer(prefix, action, parser, parsed_args):
     try:
         src = parsed_args.file.read()
-        r = RecipeParser().parse(src)
+        rp = _IgnoreFrontmatterParser() if parsed_args.ignore_frontmatter else RecipeParser()
+        r = rp.parse(src)
 
         parsed_yield = RecipeParser.parse_amount(prefix)
         if parsed_yield is None or parsed_yield.factor is None:
@@ -300,6 +310,7 @@ class Args(argparse.Namespace):
     multiply: Optional[str]
     required_yield: Optional[str]
     flatten: bool
+    ignore_frontmatter: bool
     export_links: Union[bool, str]
 
 # parser is on module level for sphinx-autoprogram
@@ -308,6 +319,11 @@ parser = argparse.ArgumentParser(description='Read and process recipemd recipes'
 parser.add_argument(
     'file', type=argparse.FileType('r', encoding='UTF-8'), help='A recipemd file'
 ).completer = FilesCompleter(allowednames='*.md') # type: ignore
+
+parser.add_argument(
+    '--ignore-frontmatter', action='store_true',
+    help='Skip leading YAML front matter (non-standard RecipeMD extension)'
+)
 
 parser.add_argument('-v', '--version', action='version', version=f"%(prog)s ({recipemd.__version__})")
 
