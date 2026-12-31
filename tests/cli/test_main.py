@@ -49,6 +49,28 @@ def test_valid_args(type: str, dir: str, arguments: List[str]):
     assert_equal_to_file_content(actual_stderr, expected_stderr_file)  # type: ignore
 
 
+def test_ignore_frontmatter(tmp_path, monkeypatch, capsys):
+    recipe = tmp_path / 'recipe.md'
+    content = '# Soup\n\n---\n- Water\n---\nBoil.\n'
+    recipe.write_text('---\ntype: recipe\n---\n\n' + content, encoding='utf-8')
+
+    monkeypatch.setattr(sys, 'argv', ['recipemd', '-t', str(recipe)])
+    with pytest.raises(RuntimeError):
+        run()
+
+    monkeypatch.setattr(sys, 'argv', ['recipemd', '--ignore-frontmatter', '-t', str(recipe)])
+    run()
+    assert capsys.readouterr().out == 'Soup\n'
+
+    recipe.write_text(content, encoding='utf-8')
+    run()
+    assert capsys.readouterr().out == 'Soup\n'
+
+    recipe.write_text('---\ntype: recipe\n# Soup\n', encoding='utf-8')
+    with pytest.raises(RuntimeError):
+        run()
+
+
 def test_export_links():
     test_dir = os.path.join(os.path.dirname(__file__), 'test_main', 'export_links')
     input_file = os.path.join(test_dir, 'input.md')

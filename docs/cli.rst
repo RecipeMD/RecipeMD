@@ -17,6 +17,16 @@ Display and validate a recipe:
 
    recipemd <path/to/recipe.md>
 
+Skip a leading YAML front matter block delimited by lines containing ``---``:
+
+.. code-block:: shell
+
+   recipemd --ignore-frontmatter <path/to/recipe.md>
+
+This non-standard extension applies to the input and linked recipes.
+The metadata is discarded without parsing it. Other RecipeMD implementations
+may reject these files. Without the flag, recipes must still start with a title.
+
 Get recipe title:
 
 .. code-block:: shell
